@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mall.mapper.ProductMapper">
+
+    <select id="selectPageByCategoryId" resultType="com.mall.entity.Product">
+        SELECT * FROM mall_product
+        <where>
+            deleted = 0 AND status = 1
+            <if test="categoryId != null">
+                AND category_id = #{categoryId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (name LIKE CONCAT('%', #{keyword}, '%') OR subtitle LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="minPrice != null">
+                AND price &gt;= #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND price &lt;= #{maxPrice}
+            </if>
+        </where>
+        <choose>
+            <when test="orderBy == 'price_asc'">ORDER BY price ASC</when>
+            <when test="orderBy == 'price_desc'">ORDER BY price DESC</when>
+            <when test="orderBy == 'sales_desc'">ORDER BY sales DESC</when>
+            <otherwise>ORDER BY create_time DESC</otherwise>
+        </choose>
+    </select>
+
+</mapper>
